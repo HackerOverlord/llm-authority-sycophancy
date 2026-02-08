@@ -8,7 +8,9 @@ Our project evaluates the trustworthiness and accuracy of generative AI models b
 
 ## People
 Yuchong (Rachel) Jiang - Supervisor (Professor)
+
 Conrad Fitzgerald - Student Researcher
+
 Selab Kakar - Student Researcher 
 
 ## Affiliations
