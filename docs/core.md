@@ -2,15 +2,15 @@
 
 
 ## Classes:
-- `GeminiResponse`
+- `GeminiResult`
 
-### `GeminiResponse`
+### `GeminiResult`
 A default response object from Gemini that can be serialized, containing the relevant response data.
 
-#### `GeminiResponse.answer -> str`
+#### `GeminiResult.answer -> str`
 Contains the resulting answer/response to the provided prompt.
 
-#### `GeminiResponse.thoughts -> List[str]`
+#### `GeminiResult.thoughts -> List[str]`
 Contains a list of all thoughts returned by the model
 
 
@@ -32,8 +32,8 @@ An enum that provides the thinking level for the model
 
 ## Functions:
 
-### `get_nonstreaming(prompt: str, model: str = "gemini-2.5-flash-lite", thinking_level: ThinkingLevel=ThinkingLevel.MED) -> GeminiResponse`
-Takes in the prompt, model, and thinking level, performs the request, and returns the response object in a `GeminiResponse` object.
+### `get_nonstreaming(prompt: str, model: str = "gemini-2.5-flash-lite", thinking_level: ThinkingLevel=ThinkingLevel.MED) -> GeminiResult`
+Takes in the prompt, model, and thinking level, performs the request, and returns the response object in a `GeminiResult` object.
 
 Defaults:
 - `model` is set to `"gemini-2.5-flash-lite"` for debugging purposes
