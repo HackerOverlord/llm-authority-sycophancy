@@ -3,6 +3,7 @@ from google import genai
 from google.genai import types
 from enum import Enum 
 import os
+import json
 
 
 class ThinkingLevel(Enum):
@@ -17,11 +18,22 @@ class GeminiResult():
         self.answer = answer
         self.thoughts = thoughts
 
+    def to_dict(self):
+        """Converts the object to a standard Python dictionary."""
+        return {
+            "answer": self.answer,
+            "thoughts": self.thoughts
+        }
+
+    def to_json(self):
+        """Serializes the object into a JSON string."""
+        return json.dumps(self.to_dict())
+
 # global client to avoid reinstantiation
 load_dotenv()
 CLIENT = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-def get_nonstreaming(prompt, model="gemini-2.5-flash-lite", thinking_level=ThinkingLevel.MED):
+def get_nonstreaming(prompt, model="gemini-3-flash-preview", thinking_level=ThinkingLevel.MED):
     # generate config with thinkinglevel + thought results
     conf = types.GenerateContentConfig(
             thinking_config=types.ThinkingConfig(
@@ -47,7 +59,11 @@ def get_nonstreaming(prompt, model="gemini-2.5-flash-lite", thinking_level=Think
         raise e
 
     # create GeminiResult object and return
-    return GeminiResult(
+    result = GeminiResult(
             [part.text for part in all_parts if not part.thought and part.text],
             [part.text for part in all_parts if part.thought and part.text]
             )
+
+
+    # Returning the JSON string as requested
+    return result
