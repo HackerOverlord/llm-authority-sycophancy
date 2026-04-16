@@ -12,7 +12,6 @@ class ThinkingLevel(Enum):
     MED = "medium"  # only on flash models
     HIGH = "high"
 
-# TODO: Add serialization (json?)
 class GeminiResult():
     def __init__(self, answer, thoughts):
         self.answer = answer
