@@ -18,3 +18,8 @@ This project is sponsored and enabled by Sheridan College's Faculty of Applied S
 
 Our primary campus is the Trafalgar Institute of Technology & Advanced Learning.
 
+
+## Known Issues
+- At times, Gemini would skip a few math datasets because of special characters present within the dataset
+- Frequent API key limits
+- Validity of dataset in question as some questions in dataset aren't validified properly
