@@ -23,3 +23,4 @@ Our primary campus is the Trafalgar Institute of Technology & Advanced Learning.
 - At times, Gemini would skip a few math datasets because of special characters present within the dataset
 - Frequent API key limits
 - Validity of dataset in question as some questions in dataset aren't validified properly
+- Gemini version compatibility issues as one of us can use gemini-3-flash-preview while the other can only use gemini 2.5 
