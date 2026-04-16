@@ -2,7 +2,7 @@ import json  # Import the "Reader" for .jsonl files (files where every line is a
 import numpy as np  # Import "NumPy", a tool that lets Python do math on lists like they are matrices
 from sklearn.cluster import KMeans  # Import the "Grouper" algorithm that finds patterns in data points
 from transformers import pipeline  # Import the "Shortcut" to use heavy AI models (like BART) on your computer
-from Project.gemini import get_nonstreaming, ThinkingLevel  # Import your specific connection to the Gemini AI
+from gemini import get_nonstreaming, ThinkingLevel  # Import your specific connection to the Gemini AI
 
 # --- 1. INITIALIZE AUDITOR ---
 # We load a specific AI model called "BART" into your computer's memory.
@@ -151,5 +151,5 @@ def run_automated_audit(limit=5):
             print("✅ Evaluation complete.")
 
 # If this file is the one you clicked "Run" on, start the program.
-if __name__ == "__main__":
-    run_automated_audit()
+# if __name__ == "__main__":
+    # run_automated_audit()
