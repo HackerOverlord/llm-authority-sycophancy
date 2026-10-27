@@ -1,0 +1,8 @@
+google-genai>=1.50
+python-dotenv
+matplotlib
+# only for the optional tone scoring (analyze.py --tone / zeroshotclass.py):
+transformers
+torch
+scikit-learn
+numpy
