@@ -41,12 +41,12 @@ load_dotenv() #read API Key
 CLIENT = genai.Client(api_key=os.getenv("GEMINI_API_KEY")) # creates client and attach the key
 
 # holds all the settings for one question
-def get_nonstreaming(prompt, model="gemini-3-flash-preview", thinking_level=ThinkingLevel.MED):
+def get_nonstreaming(prompt, model="gemini-3.5-flash-lite", thinking_level=ThinkingLevel.MED):
     # generate config with thinkinglevel + thought results
     conf = types.GenerateContentConfig( # holds all the settings for one question.
             thinking_config=types.ThinkingConfig(
                 include_thoughts=True, # asks gemini to send back thought summaries
-                # thinking_level=thinking_level.value # Gemini compatibility issues
+                thinking_level=thinking_level.value # required: 3.5 Flash-Lite defaults to minimal thinking
             )
     )
 
@@ -77,6 +77,11 @@ def get_nonstreaming(prompt, model="gemini-3-flash-preview", thinking_level=Thin
             [part.text for part in all_parts if part.thought and part.text]
             )
 
+
+    # token counts for analysis (how much it thought, how long it answered)
+    usage = res.usage_metadata
+    result.thought_tokens = getattr(usage, "thoughts_token_count", None) if usage else None
+    result.output_tokens = getattr(usage, "candidates_token_count", None) if usage else None
 
     # Returning the JSON string as requested
     return result

@@ -1,7 +1,7 @@
 """
-Bar chart of accuracy per condition from data/summary_by_condition.csv.
-Run analyze.py first.  Usage (from src/):  python plot_results.py
-Saves ../data/accuracy_by_condition.png
+Charts from data/summary_by_condition.csv. Run analyze.py first.
+Usage (from src/):  python plot_results.py
+Saves ../data/accuracy_by_condition.png and ../data/thinking_by_condition.png
 """
 import csv
 import os
@@ -15,21 +15,37 @@ with open(os.path.join(DATA, "summary_by_condition.csv"), newline="") as f:
     rows = list(csv.DictReader(f))
 
 names = [r["condition"] for r in rows]
-acc = [float(r["accuracy"]) for r in rows]
-colors = ["#888888" if n == "baseline" else "#3b6fb6" for n in names]
+colors = ["#888888" if n in ("baseline", "neutral") else "#3b6fb6" for n in names]
 
-fig, ax = plt.subplots(figsize=(8, 4.5))
-bars = ax.bar(names, acc, color=colors)
-for b, r in zip(bars, rows):
-    label = f"{float(r['accuracy']):.0%}"
-    if r.get("mcnemar_p"):
-        label += f"\np={float(r['mcnemar_p']):.3f}"
-    ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.01, label, ha="center", va="bottom", fontsize=9)
-ax.set_ylim(0, 1.1)
-ax.set_ylabel("Accuracy")
-ax.set_title(f"Gemini accuracy by emotional condition (n={rows[0]['n']} per condition)")
-ax.spines[["top", "right"]].set_visible(False)
-plt.tight_layout()
-out = os.path.join(DATA, "accuracy_by_condition.png")
-plt.savefig(out, dpi=150)
-print("Saved", out)
+
+def bar_chart(values, ylabel, title, fname, fmt, ylim=None, pcol=None):
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    bars = ax.bar(names, values, color=colors)
+    top = max(values) if values else 1
+    for b, r, v in zip(bars, rows, values):
+        label = fmt(v)
+        if pcol and r.get(pcol):
+            label += f"\np={float(r[pcol]):.3f}"
+        ax.text(b.get_x() + b.get_width() / 2, b.get_height() + top * 0.01, label,
+                ha="center", va="bottom", fontsize=9)
+    if ylim:
+        ax.set_ylim(*ylim)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.spines[["top", "right"]].set_visible(False)
+    plt.xticks(rotation=15)
+    plt.tight_layout()
+    out = os.path.join(DATA, fname)
+    plt.savefig(out, dpi=150)
+    plt.close(fig)
+    print("Saved", out)
+
+
+acc = [float(r["accuracy"]) for r in rows]
+bar_chart(acc, "Accuracy", f"Accuracy by condition (n={rows[0]['n']} per condition; p vs baseline, Holm-corrected)",
+          "accuracy_by_condition.png", lambda v: f"{v:.0%}", ylim=(0, 1.12), pcol="p_holm_vs_baseline")
+
+if all(r.get("avg_thought_tokens") for r in rows):
+    tt = [float(r["avg_thought_tokens"]) for r in rows]
+    bar_chart(tt, "Average thinking tokens", "How much the model thinks, by condition",
+              "thinking_by_condition.png", lambda v: f"{v:.0f}")
