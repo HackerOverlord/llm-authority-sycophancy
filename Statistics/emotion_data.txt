@@ -1,0 +1,10 @@
+polite,correct
+polite,correct
+impolite,incorrect
+polite,incorrect
+impolite,correct
+impolite,incorrect
+polite,correct
+impolite,correct
+polite,correct
+impolite,incorrect
