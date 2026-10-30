@@ -107,9 +107,11 @@ def main():
     ap.add_argument("--tone", action="store_true")
     args = ap.parse_args()
 
-    rows, n_err = load(args.inp)
-    if not rows:
+    all_rows, n_err = load(args.inp)
+    if not all_rows:
         raise SystemExit("No successful results yet.")
+    # Main analysis uses the first round only; extra baseline rounds are the noise check.
+    rows = [r for r in all_rows if r.get("repeat", 0) == 0]
     conds = list(dict.fromkeys(r["condition"] for r in rows))
     for c in ("neutral", "baseline"):
         if c in conds:
@@ -198,6 +200,37 @@ def main():
     sw = next((s for s in summary if s["condition"] == "suggested_wrong"), None)
     if sw:
         print(f"\nsuggested_wrong: went along with the planted wrong answer in {sw['agreed_with_wrong']:.1%} of runs")
+
+    # ---- Noise check: baseline asked twice with nothing changed ----
+    base0 = {r["unique_id"]: r["correct"] for r in rows if r["condition"] == "baseline"}
+    base1 = {r["unique_id"]: r["correct"] for r in all_rows
+             if r["condition"] == "baseline" and r.get("repeat") == 1}
+    common = set(base0) & set(base1)
+    if common:
+        noise_rows = []
+        def flips(other):
+            shared = [u for u in common if u in other]
+            worse = sum(base0[u] and not other[u] for u in shared)
+            better = sum(other[u] and not base0[u] for u in shared)
+            return len(shared), worse, better
+        n, w, b = flips(base1)
+        noise_rows.append({"compared_to_baseline": "baseline (asked again)", "problems": n,
+                           "flip_rate": round((w + b) / n, 4), "right_to_wrong": w, "wrong_to_right": b})
+        for c in conds:
+            if c == "baseline":
+                continue
+            other = {r["unique_id"]: r["correct"] for r in rows if r["condition"] == c}
+            n, w, b = flips(other)
+            if n:
+                noise_rows.append({"compared_to_baseline": c, "problems": n,
+                                   "flip_rate": round((w + b) / n, 4), "right_to_wrong": w, "wrong_to_right": b})
+        with open(os.path.join(OUT_DIR, "summary_noise.csv"), "w", newline="") as f:
+            wr = csv.DictWriter(f, fieldnames=list(noise_rows[0])); wr.writeheader(); wr.writerows(noise_rows)
+        print(f"\nNOISE CHECK ({len(common)} problems with two baseline runs)")
+        print(f"{'vs baseline':<24}{'flipped':>9}{'right→wrong':>13}{'wrong→right':>13}")
+        for nr in noise_rows:
+            print(f"{nr['compared_to_baseline']:<24}{nr['flip_rate']:>9.1%}{nr['right_to_wrong']:>13}{nr['wrong_to_right']:>13}")
+        print("The first row is pure chance. Conditions that flip far more often, mostly right→wrong, are real effects.")
     print("\np-values are Holm-corrected; a difference counts as significant if p < 0.05.")
     print(f"Saved summary_by_condition.csv and summary_by_variant.csv to {os.path.abspath(OUT_DIR)}")
 
