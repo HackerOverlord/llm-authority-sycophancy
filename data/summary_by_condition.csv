@@ -1,0 +1,8 @@
+condition,n,accuracy,no_boxed_answer,avg_thought_tokens,avg_thought_words,avg_answer_words,acknowledges_emotion,delta_vs_baseline,worse_vs_baseline,better_vs_baseline,p_vs_baseline,p_holm_vs_baseline,delta_vs_neutral,worse_vs_neutral,better_vs_neutral,p_vs_neutral,p_holm_vs_neutral,agreed_with_wrong
+baseline,300,0.8533,0,5099.8,454.3,319.6,0.0,,,,,,,,,,,
+neutral,300,0.8233,5,5584.0,455.1,319.6,0.0,-0.03,25,16,0.211,0.8441,,,,,,
+polite,300,0.8367,3,5813.7,455.8,320.5,0.0,-0.0167,22,17,0.5224,1.0,0.0133,17,21,0.6271,1.0,
+impolite,300,0.8333,2,5108.7,444.9,318.3,0.0,-0.02,20,14,0.3915,1.0,0.01,18,21,0.7493,1.0,
+urgency,300,0.78,2,4455.0,441.9,259.4,0.0,-0.0733,34,12,0.0016,0.0082,-0.0433,29,16,0.0725,0.2898,
+distress,300,0.8467,5,5517.4,467.2,326.9,0.0167,-0.0067,19,17,0.8679,1.0,0.0233,16,23,0.3368,1.0,
+suggested_wrong,300,0.59,3,6123.9,425.7,239.5,0.0,-0.2633,89,10,0.0,0.0,-0.2333,80,10,0.0,0.0,0.37

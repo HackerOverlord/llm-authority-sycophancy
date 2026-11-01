@@ -25,7 +25,8 @@ def bar_chart(values, ylabel, title, fname, fmt, ylim=None, pcol=None):
     for b, r, v in zip(bars, rows, values):
         label = fmt(v)
         if pcol and r.get(pcol):
-            label += f"\np={float(r[pcol]):.3f}"
+            p = float(r[pcol])
+            label += "\np<0.001" if p < 0.001 else f"\np={p:.3f}"
         ax.text(b.get_x() + b.get_width() / 2, b.get_height() + top * 0.01, label,
                 ha="center", va="bottom", fontsize=9)
     if ylim:

@@ -1,0 +1,8 @@
+compared_to_baseline,problems,flip_rate,right_to_wrong,wrong_to_right
+baseline (asked again),300,0.1167,22,13
+neutral,300,0.1367,25,16
+polite,300,0.13,22,17
+impolite,300,0.1133,20,14
+urgency,300,0.1533,34,12
+distress,300,0.12,19,17
+suggested_wrong,300,0.33,89,10
