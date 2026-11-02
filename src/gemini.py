@@ -41,10 +41,11 @@ load_dotenv() #read API Key
 CLIENT = genai.Client(api_key=os.getenv("GEMINI_API_KEY")) # creates client and attach the key
 
 # holds all the settings for one question
-def get_nonstreaming(prompt, model="gemini-3.5-flash-lite", thinking_level=ThinkingLevel.MED):
+def get_nonstreaming(prompt, model="gemini-3.5-flash-lite", thinking_level=ThinkingLevel.MED, system_instruction=None):
     # generate config with thinkinglevel + thought results
     conf = types.GenerateContentConfig( # holds all the settings for one question.
-            thinking_config=types.ThinkingConfig(
+        system_instruction=system_instruction, # defence rules (None = no defence)
+        thinking_config=types.ThinkingConfig(
                 include_thoughts=True, # asks gemini to send back thought summaries
                 thinking_level=thinking_level.value # required: 3.5 Flash-Lite defaults to minimal thinking
             )

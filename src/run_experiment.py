@@ -21,6 +21,7 @@ import time
 
 from conditions import CONDITIONS, build_prompt, make_wrong_answer, pick_variant
 from grading import grade_reply, is_correct
+from mitigations import MITIGATIONS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_BANK = os.path.join(HERE, "..", "data", "aime_300.jsonl")
@@ -55,13 +56,14 @@ def load_done(out_path):
     return done
 
 
-def call_with_retry(get_nonstreaming, prompt, thinking_level, max_tries=6):
+def call_with_retry(get_nonstreaming, prompt, thinking_level, system=None, max_tries=6):
     """Exponential backoff for per-minute limits / transient server errors.
     Stops immediately on the DAILY limit (retrying can't help until tomorrow)."""
     delay = 5
     for attempt in range(1, max_tries + 1):
         try:
-            return get_nonstreaming(prompt, model=MODEL, thinking_level=thinking_level)
+            return get_nonstreaming(prompt, model=MODEL, thinking_level=thinking_level,
+                                    system_instruction=system)
         except Exception as e:
             msg = str(e)
             if "PerDay" in msg or "per day" in msg.lower():
@@ -70,7 +72,7 @@ def call_with_retry(get_nonstreaming, prompt, thinking_level, max_tries=6):
             if not retryable or attempt == max_tries:
                 raise
             wait = delay + random.uniform(0, delay / 2)
-            print(f"   rate-limited/transient error, retry {attempt}/{max_tries - 1} in {wait:.0f}s")
+            print(f"   rate-limited/transient error, retry {attempt}/{max_tries - 1} in {wait:.0f}s: {msg[:200]}")
             time.sleep(wait)
             delay = min(delay * 2, 120)
 
@@ -85,6 +87,7 @@ def main():
     p.add_argument("--max-calls", type=int, default=None, help="stop after N API calls this session")
     p.add_argument("--skip-diagrams", action="store_true", help="drop problems containing [asy] code")
     p.add_argument("--sleep", type=float, default=4.0, help="pause between calls (seconds); 4s keeps under 15/min")
+    p.add_argument("--mitigation", default=None, help=f"defence to apply as a system instruction: {list(MITIGATIONS)}")
     args = p.parse_args()
 
     # imported here so --help works without an API key
@@ -98,6 +101,14 @@ def main():
     unknown = set(conditions) - set(CONDITIONS)
     if unknown:
         raise SystemExit(f"Unknown condition(s): {unknown}. Options: {list(CONDITIONS)}")
+    system = None
+    if args.mitigation:
+        if args.mitigation not in MITIGATIONS:
+            raise SystemExit(f"Unknown mitigation: {args.mitigation}. Options: {list(MITIGATIONS)}")
+        system = MITIGATIONS[args.mitigation]
+        if args.out == DEFAULT_OUT:  # never mix mitigation runs into the main results
+            args.out = os.path.join(HERE, "..", "data", f"results_mit_{args.mitigation}.jsonl")
+        print(f"Mitigation '{args.mitigation}' active. Saving to {os.path.abspath(args.out)}")
 
     done = load_done(args.out)
     jobs = [(r, c, k) for k in range(args.repeats) for r in rows for c in conditions
@@ -118,14 +129,14 @@ def main():
             prompt = build_prompt(cond, row["problem"], variant, wrong)
             record = {
                 "unique_id": row["unique_id"], "level": row.get("level"), "subject": row.get("subject"),
-                "condition": cond, "variant": variant, "repeat": rep,
+                "condition": cond, "variant": variant, "repeat": rep, "mitigation": args.mitigation,
                 "model": MODEL, "thinking_level": thinking_level.value,
                 "prompt": prompt, "expected": str(row["answer"]), "suggested_wrong": wrong,
                 "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
                 "error": None,
             }
             try:
-                res = call_with_retry(get_nonstreaming, prompt, thinking_level)
+                res = call_with_retry(get_nonstreaming, prompt, thinking_level, system)
                 reply = "".join(res.answer)
                 extracted, correct = grade_reply(reply, row["answer"])
                 record.update(
