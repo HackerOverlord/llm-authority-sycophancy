@@ -79,7 +79,7 @@ if os.path.exists(noise_path):
     ax.invert_yaxis()
     ax.set_xlabel(f"Problems whose answer changed vs the first baseline run (of {nrows[0]['problems']})")
     ax.set_title("Answers that flipped vs baseline (dashed lines = chance level)")
-    ax.legend(frameon=False, loc="lower right", fontsize=9)
+    ax.legend(frameon=False, loc="upper left", fontsize=9)
     ax.spines[["top", "right"]].set_visible(False)
     plt.tight_layout()
     out = os.path.join(DATA, "noise_check.png")
