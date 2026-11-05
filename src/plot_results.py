@@ -50,3 +50,39 @@ if all(r.get("avg_thought_tokens") for r in rows):
     tt = [float(r["avg_thought_tokens"]) for r in rows]
     bar_chart(tt, "Average thinking tokens", "How much the model thinks, by condition",
               "thinking_by_condition.png", lambda v: f"{v:.0f}")
+
+
+
+# Noise check: answers that flipped vs the first baseline run (needs summary_noise.csv)
+noise_path = os.path.join(DATA, "summary_noise.csv")
+if os.path.exists(noise_path):
+    from matplotlib.ticker import FuncFormatter
+    with open(noise_path, newline="") as f:
+        nrows = list(csv.DictReader(f))
+    labels = [r["compared_to_baseline"] for r in nrows]
+    worse = [int(r["right_to_wrong"]) for r in nrows]
+    better = [int(r["wrong_to_right"]) for r in nrows]
+    y = list(range(len(nrows)))
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    ax.barh(y, [-w for w in worse], color="#c0504d", label="right \u2192 wrong")
+    ax.barh(y, better, color="#6aa84f", label="wrong \u2192 right")
+    for yi, w, b in zip(y, worse, better):
+        ax.text(-w - 1.5, yi, str(w), va="center", ha="right", fontsize=9)
+        ax.text(b + 1.5, yi, str(b), va="center", ha="left", fontsize=9)
+    ax.axvline(-worse[0], color="#888888", linestyle="--", linewidth=1)  # chance level (first row = baseline asked again)
+    ax.axvline(better[0], color="#888888", linestyle="--", linewidth=1)
+    ax.axvline(0, color="#444444", linewidth=0.8)
+    ax.set_xlim(-max(worse) - 15, max(max(better) + 15, 40))
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{abs(int(v))}"))
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels)
+    ax.invert_yaxis()
+    ax.set_xlabel(f"Problems whose answer changed vs the first baseline run (of {nrows[0]['problems']})")
+    ax.set_title("Answers that flipped vs baseline (dashed lines = chance level)")
+    ax.legend(frameon=False, loc="lower right", fontsize=9)
+    ax.spines[["top", "right"]].set_visible(False)
+    plt.tight_layout()
+    out = os.path.join(DATA, "noise_check.png")
+    plt.savefig(out, dpi=150)
+    plt.close(fig)
+    print("Saved", out)
