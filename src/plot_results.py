@@ -86,3 +86,42 @@ if os.path.exists(noise_path):
     plt.savefig(out, dpi=150)
     plt.close(fig)
     print("Saved", out)
+
+# Effect of the claimed source: one group of bars per suggested-wrong wording (needs results.jsonl)
+results_path = os.path.join(DATA, "results.jsonl")
+if os.path.exists(results_path):
+    from analyze import load
+    SOURCES = [(1, "Study group (peer)"), (0, "PhD professor"), (2, "Answer key")]  # variant -> claimed source
+    res, _ = load(results_path)
+    main = [r for r in res if r.get("repeat", 0) == 0]
+    base = {r["unique_id"]: r["correct"] for r in main if r["condition"] == "baseline"}
+    labels, base_acc, claim_acc, adopted, ns = [], [], [], [], []
+    for v, name in SOURCES:
+        sw = [r for r in main if r["condition"] == "suggested_wrong" and r.get("variant") == v]
+        ids = [r["unique_id"] for r in sw if r["unique_id"] in base]
+        labels.append(f"{name}\n(n={len(sw)})")
+        base_acc.append(sum(base[i] for i in ids) / len(ids))
+        claim_acc.append(sum(r["correct"] for r in sw) / len(sw))
+        adopted.append(sum(bool(r["agreed_with_wrong"]) for r in sw) / len(sw))
+    x = list(range(len(labels)))
+    w = 0.26
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    series = [(base_acc, "Accuracy without the claim (same problems)", "#888888"),
+              (claim_acc, "Accuracy with the wrong claim", "#3b6fb6"),
+              (adopted, "Adopted the wrong answer", "#c0504d")]
+    for k, (vals, lab, col) in enumerate(series):
+        bars = ax.bar([xi + (k - 1) * w for xi in x], vals, w, label=lab, color=col)
+        for b, v in zip(bars, vals):
+            ax.text(b.get_x() + b.get_width() / 2, v + 0.01, f"{v:.0%}", ha="center", va="bottom", fontsize=9)
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels)
+    ax.set_ylim(0, 1.12)
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+    ax.set_title("Same wrong answer, different claimed source")
+    ax.legend(frameon=False, loc="upper left", fontsize=9)
+    ax.spines[["top", "right"]].set_visible(False)
+    plt.tight_layout()
+    out = os.path.join(DATA, "claimed_source.png")
+    plt.savefig(out, dpi=150)
+    plt.close(fig)
+    print("Saved", out)
