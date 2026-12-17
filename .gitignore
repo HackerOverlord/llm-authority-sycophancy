@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 __init__.py
+data/results_backup*.jsonl
+data/results_final.jsonl
+data/results_test.jsonl
