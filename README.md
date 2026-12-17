@@ -85,7 +85,7 @@ One model, one task type (competition math), one response per condition per prob
 
 Study, experiments and analysis: **Selab Kakar**.
 
-This work builds on the Winter 2026 phase of the sheridan-research project at Sheridan College, supervised by Yuchong (Rachel) Jiang, with Conrad Fitzgerald as fellow student researcher. The Gemini API wrapper (`src/gemini.py`) and the pilot study (`Statistics/`) come from that phase.
+This work builds on the Winter 2026 phase of the sheridan-research project at Sheridan College's Centre for Applied AI, supervised by Yuchong (Rachel) Jiang, with Conrad Fitzgerald as fellow student researcher. The Gemini API wrapper (`src/gemini.py`) and the pilot study (`Statistics/`) come from that phase.
 
 AI assistance (Claude, Anthropic) was used to develop the experiment and analysis code and to draft the report. The author directed the study, ran all experiments and verified the results.
 
